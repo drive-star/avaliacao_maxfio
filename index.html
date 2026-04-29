@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avaliação Integrada MaxFio - Coordenação Geral</title>
+    <style>
+        :root { --primary: #00264d; --secondary: #c0392b; --bg: #f4f7f6; --text: #333; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg); color: var(--text); padding: 20px; line-height: 1.4; }
+        
+        .container { max-width: 1050px; margin: 0 auto; background: #fff; padding: 40px; border-radius: 10px; box-shadow: 0 5px 25px rgba(0,0,0,0.1); }
+        
+        h1 { text-align: center; color: var(--primary); border-bottom: 3px solid var(--secondary); padding-bottom: 10px; }
+        h2 { background: var(--primary); color: white; padding: 12px; border-radius: 5px; font-size: 1.1rem; margin-top: 35px; }
+        
+        .info-header { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 30px; background: #f9f9f9; padding: 20px; border-radius: 8px; border: 1px solid #ddd; }
+        .info-header div { display: flex; flex-direction: column; }
+        .info-header label { font-weight: bold; margin-bottom: 5px; color: var(--primary); }
+        .info-header input { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+
+        .question-box { margin-bottom: 20px; padding: 15px; border: 1px solid #eee; border-radius: 6px; }
+        .question-label { font-weight: 600; display: block; margin-bottom: 10px; }
+        .option-item { display: flex; align-items: center; margin-bottom: 8px; cursor: pointer; font-size: 0.95rem; }
+        .option-item input { margin-right: 12px; transform: scale(1.1); }
+        
+        textarea { width: 100%; min-height: 100px; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; box-sizing: border-box; }
+        
+        .btn-main { background: var(--primary); color: white; border: none; padding: 20px; font-size: 1.2rem; font-weight: bold; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 40px; transition: 0.3s; }
+        .btn-main:hover { background: #001a33; }
+
+        /* Estilos do Relatório */
+        #report-section { display: none; margin-top: 40px; padding: 30px; border: 3px solid var(--primary); border-radius: 10px; background: #fff; }
+        .report-title { text-align: center; color: var(--primary); text-transform: uppercase; border-bottom: 2px solid #ddd; margin-bottom: 20px; padding-bottom: 10px; }
+        .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .card { background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #ddd; }
+        .disc-bar { height: 20px; background: #ddd; border-radius: 10px; margin-top: 5px; overflow: hidden; }
+        .disc-fill { height: 100%; background: var(--primary); width: 0%; transition: 1s; }
+        .sub-res { background: #f1f1f1; padding: 15px; border-radius: 4px; font-style: italic; margin-bottom: 15px; white-space: pre-wrap; border-left: 4px solid var(--primary); }
+
+        @media print { 
+            .btn-main, form, .info-header { display: none !important; } 
+            #report-section { display: block !important; border: none; padding: 0; }
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Avaliação Técnica & Comportamental</h1>
+    <p style="text-align:center; color: #666; margin-bottom: 20px;">Coordenador Geral Operacional Comercial | MaxFio Integrada</p>
+
+    <form id="masterForm">
+        <div class="info-header">
+            <div>
+                <label for="cand_name">Nome do Candidato:</label>
+                <input type="text" id="cand_name" placeholder="Nome Completo" required>
+            </div>
+            <div>
+                <label for="eval_date">Data da Avaliação:</label>
+                <input type="date" id="eval_date" required>
+            </div>
+        </div>
+
+        <div id="technicalSections"></div> 
+        
+        <h2><span>06.</span> Teste de Perfil: Estilo de Liderança (Goleman)</h2>
+        <div id="sectionStyle"></div>
+
+        <h2><span>07.</span> Perfil Comportamental DISC</h2>
+        <p style="font-size: 0.9rem; color: #666; padding: 0 15px;">Escolha a palavra que <strong>mais</strong> descreve você em cada grupo.</p>
+        <div id="sectionDISC"></div>
+
+        <h2><span>08.</span> Visão Estratégica e Histórico (Dissertativas)</h2>
+        <div id="sectionSub"></div>
+
+        <button type="button" class="btn-main" onclick="generateFinalReport()">GERAR RELATÓRIO FINAL CONSOLIDADO</button>
+    </form>
+
+    <div id="report-section">
+        <h1 class="report-title">Relatório de Avaliação Detalhado</h1>
+        
+        <div class="card" style="margin-bottom: 20px;">
+            <p><strong>Candidato:</strong> <span id="res_name"></span></p>
+            <p><strong>Data:</strong> <span id="res_date"></span></p>
+        </div>
+        
+        <div class="result-grid">
+            <div class="card">
+                <h3>Desempenho Técnico</h3>
+                <p id="techScore" style="font-size: 1.5rem; font-weight: bold; color: var(--primary);"></p>
+                <p id="techFeedback"></p>
+            </div>
+            <div class="card">
+                <h3>Perfil Comportamental DISC</h3>
+                <div id="discResults"></div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+            <h3>Estilo de Liderança Dominante</h3>
+            <p id="styleFinal" style="font-size: 1.2rem; font-weight: bold; color: var(--secondary);"></p>
+        </div>
+
+        <h3 style="margin-top:30px; border-left: 5px solid var(--secondary); padding-left: 10px;">Respostas Dissertativas</h3>
+        <div id="subFinal"></div>
+
+        <div style="text-align:center; margin-top:30px;">
+            <button onclick="window.print()" style="padding:10px 20px; cursor:pointer; background: var(--primary); color: white; border: none; border-radius: 4px;">Imprimir / Salvar em PDF</button>
+            <button onclick="location.reload()" style="padding:10px 20px; cursor:pointer; background: #666; color: white; border: none; border-radius: 4px; margin-left: 10px;">Nova Avaliação</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('eval_date').valueAsDate = new Date();
+
+    const techData = [
+        // Liderança e Decisão
+        { area: 1, q: "A produção não tem capacidade para um pedido urgente. Decisão?", options: ["Priorizar o comercial", "Mediar reunião para alternativas", "Cancelar o contrato", "Delegar"], correct: 1 },
+        { area: 1, q: "Vendedor bate metas mas erra pedidos no CRM. Como agir?", options: ["Ignorar", "Punição pública", "Feedback focado no impacto operacional", "Trocar vendedor"], correct: 2 },
+        { area: 1, q: "OEE caiu 15% enquanto leads aumentaram. Prioridade?", options: ["Mais marketing", "Analisar causas de parada e mix", "Demitir manutenção", "Reduzir preços"], correct: 1 },
+        { area: 1, q: "Equipe resiste a novo processo. Como garantir adesão?", options: ["Imposição", "Envolver líderes no desenho", "Consultoria", "Aguardar consenso"], correct: 1 },
+        { area: 1, q: "CAC subiu com faturamento estável. Ação?", options: ["Cortar marketing", "Aumentar preços", "Analisar eficiência do funil", "Ignorar"], correct: 2 },
+        { area: 1, q: "Falta insumo básico no mercado. Orientação comercial:", options: ["Vender e torcer", "Parar vendas", "Focar em produtos sem o insumo", "Culpar compras"], correct: 2 },
+        { area: 1, q: "20% de avaria no transporte. Decisão:", options: ["Aceitar custo", "Revisar embalagem e transportadora", "Aumentar frete", "Proibir vendas"], correct: 1 },
+        { area: 1, q: "Sugestão de automação com verba curta. Decisão:", options: ["Recusar", "Aprovar sem análise", "Pedir estudo de ROI", "Vendedores pagam"], correct: 2 },
+        { area: 1, q: "Conflito entre supervisores por atrasos. Ação:", options: ["Matriz RACI e KPIs comuns", "Trocar supervisores", "Assumir pessoalmente", "Ignorar"], correct: 0 },
+        { area: 1, q: "Cliente pede customização inédita. Postura:", options: ["Aceitar imediato", "Recusar", "Estudo de viabilidade prévio", "Vendedor decide"], correct: 2 },
+        
+        // Planejamento e Comunicação
+        { area: 2, q: "Meta de +20% no faturamento. Primeiro passo:", options: ["Horas extras", "Diagnóstico de capacidade e pipeline", "Contratar", "Dobrar anúncios"], correct: 1 },
+        { area: 2, q: "Erro técnico atrasará cliente vital. Comunicação:", options: ["Esperar", "E-mail padrão", "Ligar, explicar e dar novo plano", "Mentir"], correct: 2 },
+        { area: 2, q: "Lançamento de produto (NPI). Sucesso operacional?", options: ["Lançar e ajustar", "Cronograma integrado", "Focar só em vendas", "Estoque de 1 ano"], correct: 1 },
+        { area: 2, q: "Vendas e Logística em conflito. Estratégia:", options: ["Ignorar", "Punir líderes", "Reuniões com dados/processos", "Apoiar um lado"], correct: 2 },
+        { area: 2, q: "Meta de eficiência não batida. Relato:", options: ["Maquiar", "Dados reais + causas + plano (PDCA)", "Culpar economia", "Omitir"], correct: 1 },
+        
+        // Comercial e CRM
+        { area: 3, q: "Leads estagnam na fase de proposta. Ação?", options: ["Mais leads", "Revisar qualificação/fechamento", "Baixar preço", "Culpar marketing"], correct: 1 },
+        { area: 3, q: "Garantir disciplina no CRM:", options: ["Auditorias", "CRM como única fonte de comissão", "Pedir por favor", "Digitador"], correct: 1 },
+        { area: 3, q: "Concorrente baixou preço 20%. Orientação:", options: ["Cobrir oferta", "Focar no valor e ROI", "Ignorar", "Dobrar anúncios"], correct: 1 },
+        { area: 3, q: "O que representa o LTV?", options: ["Lucro de uma venda", "Valor total gerado pelo cliente", "Tempo de venda", "Custo anúncios"], correct: 1 },
+        
+        // Financeiro e ERP
+        { area: 4, q: "Aumento no prazo médio de recebimento:", options: ["Mais lucro", "Prejudica fluxo de caixa", "Nenhum", "Melhora EBITDA"], correct: 1 },
+        { area: 4, q: "Avaliação de desconto agressivo:", options: ["Volume alto", "Margem e Ponto Equilíbrio", "Confiança", "Faturamento bruto"], correct: 1 },
+        { area: 4, q: "Contrato fere Compliance:", options: ["Aceitar", "Negociar e envolver jurídico", "Ignorar", "Assinar sem ler"], correct: 1 },
+        { area: 4, q: "Integração CRM/ERP:", options: ["Menos papel", "Evitar retrabalho/visão estoque", "Só financeiro", "Nenhuma"], correct: 1 },
+        { area: 4, q: "Otimizar processo manual:", options: ["Mais estagiários", "Mapear e automatizar/ERP", "Manter manual", "Trabalhar rápido"], correct: 1 },
+        
+        // Gestão de Pessoas
+        { area: 5, q: "Top performer tóxico. Conduta:", options: ["Tolera", "Feedback/desligamento", "Promove", "Isola"], correct: 1 },
+        { area: 5, q: "Meta ambiciosa para desmotivados:", options: ["E-mail", "Desdobrar, ouvir e suporte", "Ameaçar", "Dizer que é fácil"], correct: 1 },
+        { area: 5, q: "Postura em crise e pressão:", options: ["Repassar ansiedade", "Filtrar e focar no prático", "Esconder", "Demissão"], correct: 1 },
+        { area: 5, q: "Desenvolver novo talento:", options: ["Sozinho", "Delegar, feedback e treinar", "Fácil", "Fazer por ele"], correct: 1 }
+    ];
+
+    const styleData = [
+        { q: "Mudar direção drasticamente. O que faz?", opts: [{t:"Inspirar: 'Venhamos comigo!'", s:"Visionário"}, {t:"Ordens claras", s:"Coercitivo"}, {t:"Ouvir a equipe", s:"Democrático"}] },
+        { q: "Talento estagnado. Abordagem:", opts: [{t:"Plano de desenvolvimento", s:"Treinador"}, {t:"'Faça como eu'", s:"Modelador"}, {t:"Focar no bem-estar", s:"Afetivo"}] },
+        { q: "Decidir novo processo:", opts: [{t:"Busco consenso", s:"Democrático"}, {t:"Apresento a visão", s:"Visionário"}, {t:"Digo como será", s:"Coercitivo"}] },
+        { q: "Após período de estresse:", opts: [{t:"Criar harmonia", s:"Afetivo"}, {t:"Dobrar a meta", s:"Modelador"}, {t:"Treinar competências", s:"Treinador"}] },
+        { q: "Prazo curto, equipe competente:", opts: [{t:"Lidero pelo exemplo", s:"Modelador"}, {t:"Peço sugestões", s:"Democrático"}, {t:"Controle rígido", s:"Coercitivo"}] },
+        { q: "Clima frio e conflitos:", opts: [{t:"Restabelecer laços", s:"Afetivo"}, {t:"Treinamento", s:"Treinador"}, {t:"Pintar o futuro", s:"Visionário"}] }
+    ];
+
+    const discData = [
+        { opts: [{t:"Determinado", v:"D"}, {t:"Comunicativo", v:"I"}, {t:"Paciente", v:"S"}, {t:"Preciso", v:"C"}] },
+        { opts: [{t:"Competitivo", v:"D"}, {t:"Entusiasta", v:"I"}, {t:"Leal", v:"S"}, {t:"Lógico", v:"C"}] },
+        { opts: [{t:"Direto", v:"D"}, {t:"Persuasivo", v:"I"}, {t:"Calmo", v:"S"}, {t:"Cauteloso", v:"C"}] },
+        { opts: [{t:"Ousado", v:"D"}, {t:"Sociável", v:"I"}, {t:"Estável", v:"S"}, {t:"Sistemático", v:"C"}] },
+        { opts: [{t:"Decisivo", v:"D"}, {t:"Animado", v:"I"}, {t:"Acolhedor", v:"S"}, {t:"Analítico", v:"C"}] },
+        { opts: [{t:"Focado em Metas", v:"D"}, {t:"Influenciador", v:"I"}, {t:"Cooperativo", v:"S"}, {t:"Disciplinado", v:"C"}] },
+        { opts: [{t:"Dominante", v:"D"}, {t:"Otimista", v:"I"}, {t:"Confiável", v:"S"}, {t:"Metódico", v:"C"}] },
+        { opts: [{t:"Auto-confiante", v:"D"}, {t:"Expressivo", v:"I"}, {t:"Bom ouvinte", v:"S"}, {t:"Perfeccionista", v:"C"}] }
+    ];
+
+    const subQuestions = [
+        { id: "s1", q: "Como você estruturaria o processo de vendas para que ele seja 100% integrado ao financeiro?" },
+        { id: "s2", q: "Conte-me sobre um erro que você cometeu em uma gestão anterior e como lidou com isso." },
+        { id: "s3", q: "Quais KPIs você considera indispensáveis acompanhar diariamente?" },
+        { id: "s4", q: "Como você motiva um vendedor de alto desempenho que descumpre normas?" }
+    ];
+
+    function init() {
+        const sections = ["Liderança e Decisão", "Planejamento e Comunicação", "Comercial e CRM", "Financeiro e ERP", "Gestão de Pessoas"];
+        sections.forEach((title, i) => {
+            document.getElementById('technicalSections').innerHTML += `<h2><span>0${i+1}.</span> ${title}</h2><div id="sec${i+1}"></div>`;
+        });
+        techData.forEach((item, index) => {
+            document.getElementById(`sec${item.area}`).innerHTML += `<div class="question-box"><span class="question-label">${index+1}. ${item.q}</span><div class="options-list">${item.options.map((o, i) => `<label class="option-item"><input type="radio" name="tech${index}" value="${i}"> ${o}</label>`).join('')}</div></div>`;
+        });
+        styleData.forEach((item, index) => {
+            document.getElementById('sectionStyle').innerHTML += `<div class="question-box"><span class="question-label">${item.q}</span><div class="options-list">${item.opts.map(o => `<label class="option-item"><input type="radio" name="style${index}" value="${o.s}"> ${o.t}</label>`).join('')}</div></div>`;
+        });
+        discData.forEach((item, index) => {
+            document.getElementById('sectionDISC').innerHTML += `<div class="question-box"><span class="question-label">Grupo ${index+1}</span><div class="options-list">${item.opts.map(o => `<label class="option-item"><input type="radio" name="disc${index}" value="${o.v}"> ${o.t}</label>`).join('')}</div></div>`;
+        });
+        subQuestions.forEach(q => {
+            document.getElementById('sectionSub').innerHTML += `<div class="question-box"><span class="question-label">${q.q}</span><textarea id="${q.id}"></textarea></div>`;
+        });
+    }
+
+    function generateFinalReport() {
+        const candName = document.getElementById('cand_name').value;
+        const evalDate = document.getElementById('eval_date').value;
+
+        if(!candName || !evalDate) {
+            alert("Preencha Nome e Data.");
+            return;
+        }
+
+        let score = 0; let unanswered = false;
+        techData.forEach((item, index) => {
+            const sel = document.querySelector(`input[name="tech${index}"]:checked`);
+            if(!sel) unanswered = true; else if(parseInt(sel.value) === item.correct) score++;
+        });
+
+        const styleCounts = {};
+        styleData.forEach((item, index) => {
+            const sel = document.querySelector(`input[name="style${index}"]:checked`);
+            if(!sel) unanswered = true; else styleCounts[sel.value] = (styleCounts[sel.value] || 0) + 1;
+        });
+
+        const discCounts = {D:0, I:0, S:0, C:0};
+        discData.forEach((item, index) => {
+            const sel = document.querySelector(`input[name="disc${index}"]:checked`);
+            if(!sel) unanswered = true; else discCounts[sel.value]++;
+        });
+
+        if(unanswered) return alert("Responda todas as questões.");
+
+        document.getElementById('res_name').innerText = candName;
+        document.getElementById('res_date').innerText = new Date(evalDate).toLocaleDateString('pt-BR');
+
+        const report = document.getElementById('report-section');
+        const percent = Math.round((score / techData.length) * 100);
+        document.getElementById('techScore').innerText = `${percent}% de Aproveitamento`;
+        document.getElementById('techFeedback').innerHTML = percent >= 80 ? "<strong>Feedback:</strong> Perfil técnico avançado." : "<strong>Feedback:</strong> Necessita de supervisão técnica inicial.";
+
+        const dominantStyle = Object.keys(styleCounts).reduce((a, b) => styleCounts[a] > styleCounts[b] ? a : b);
+        document.getElementById('styleFinal').innerText = dominantStyle;
+
+        const discRes = document.getElementById('discResults');
+        discRes.innerHTML = "";
+        Object.keys(discCounts).forEach(key => {
+            const p = (discCounts[key] / discData.length) * 100;
+            discRes.innerHTML += `<div><strong>${key}:</strong> ${p}%<div class="disc-bar"><div class="disc-fill" style="width:${p}%"></div></div></div>`;
+        });
+
+        const subFinal = document.getElementById('subFinal');
+        subFinal.innerHTML = "";
+        subQuestions.forEach(q => {
+            subFinal.innerHTML += `<p><strong>${q.q}</strong></p><div class="sub-res">${document.getElementById(q.id).value || "[Vazio]"}</div>`;
+        });
+
+        document.getElementById('masterForm').style.display = "none";
+        report.style.display = "block";
+        window.scrollTo(0, 0);
+    }
+
+    init();
+</script>
+</body>
+</html>
